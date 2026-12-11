@@ -19,4 +19,3 @@ HDCP/DRM korumalı içerik desteklenmez ve aşılmaya çalışılmaz.
 ## Lisans
 Kod bu projeye özgüdür; bağımlılıklar: AndroidX (Apache-2.0), Media3 (Apache-2.0), kotlinx.coroutines (Apache-2.0).
 Kendi lisansınızı (ör. MIT/Apache-2.0) ekleyin.
-
