@@ -36,7 +36,7 @@ class ReceiverService : Service() {
 
     private val receiver = object : BroadcastReceiver() {
         override fun onReceive(c: Context, i: Intent) {
-            if (i.action == WifiP2pManager.WIFI_P2P_CONNECTION_STATE_CHANGED_ACTION) {
+            if (i.action == WifiP2pManager.WIFI_P2P_CONNECTION_CHANGED_ACTION) {
                 onConnectionChanged()
             }
         }
@@ -71,7 +71,7 @@ class ReceiverService : Service() {
         ContextCompat.registerReceiver(
             this,
             receiver,
-            IntentFilter(WifiP2pManager.WIFI_P2P_CONNECTION_STATE_CHANGED_ACTION),
+            IntentFilter(WifiP2pManager.WIFI_P2P_CONNECTION_CHANGED_ACTION),
             ContextCompat.RECEIVER_NOT_EXPORTED
         )
         registered = true
