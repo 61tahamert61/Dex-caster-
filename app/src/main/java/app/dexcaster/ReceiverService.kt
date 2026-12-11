@@ -36,7 +36,9 @@ class ReceiverService : Service() {
 
     private val receiver = object : BroadcastReceiver() {
         override fun onReceive(c: Context, i: Intent) {
-            if (i.action == WifiP2pManager.WIFI_P2P_CONNECTION_STATE_CHANGED_ACTION) onConnectionChanged()
+            if (i.action == WifiP2pManager.WIFI_P2P_CONNECTION_STATE_CHANGED_ACTION) {
+                onConnectionChanged()
+            }
         }
     }
 
@@ -50,7 +52,10 @@ class ReceiverService : Service() {
             publish(Phase.STREAMING, "RTP test modu: UDP 1028 dinleniyor")
             return START_STICKY
         }
-        intent?.getStringExtra("source_ip")?.let { startSink(it); return START_STICKY }
+        intent?.getStringExtra("source_ip")?.let {
+            startSink(it)
+            return START_STICKY
+        }
 
         if (advertiser == null) setupP2p()
         return START_STICKY
@@ -58,10 +63,14 @@ class ReceiverService : Service() {
 
     private fun setupP2p() {
         val adv = WfdAdvertiser(this).also { advertiser = it }
-        if (!adv.init()) { publish(Phase.ERROR, "Wi-Fi Direct (P2P) bu cihazda yok"); return }
+        if (!adv.init()) {
+            publish(Phase.ERROR, "Wi-Fi Direct (P2P) bu cihazda yok")
+            return
+        }
 
         ContextCompat.registerReceiver(
-            this, receiver,
+            this,
+            receiver,
             IntentFilter(WifiP2pManager.WIFI_P2P_CONNECTION_STATE_CHANGED_ACTION),
             ContextCompat.RECEIVER_NOT_EXPORTED
         )
@@ -85,7 +94,8 @@ class ReceiverService : Service() {
         val ch = adv.channel ?: return
         mgr.requestConnectionInfo(ch) { info: WifiP2pInfo? ->
             if (info == null || !info.groupFormed) {
-                sink?.shutdown(); sink = null
+                sink?.shutdown()
+                sink = null
                 publish(Phase.ADVERTISING, "Bağlantı bekleniyor")
                 return@requestConnectionInfo
             }
@@ -111,7 +121,8 @@ class ReceiverService : Service() {
                     .map { it.trim().split(Regex("\\s+")) }
                     .firstOrNull { it.size >= 6 && it[5].startsWith("p2p") && it[2] != "0x0" }
                     ?.let { return it[0] }
-            } catch (_: Exception) {}
+            } catch (_: Exception) {
+            }
             Thread.sleep(1000)
         }
         return null
@@ -150,6 +161,11 @@ class ReceiverService : Service() {
         testRtp?.shutdown()
         advertiser?.stop()
         publish(Phase.IDLE, "")
+        super.onDestroy()
+    }
+
+    override fun onBind(intent: Intent?): IBinder? = null
+}
         super.onDestroy()
     }
 
