@@ -166,8 +166,3 @@ class ReceiverService : Service() {
 
     override fun onBind(intent: Intent?): IBinder? = null
 }
-        super.onDestroy()
-    }
-
-    override fun onBind(intent: Intent?): IBinder? = null
-}
